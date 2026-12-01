@@ -201,6 +201,38 @@ retriever  (per-metric summary)
   Contextual Precision       pass_rate=   93%  avg=0.93  n=15
 
 
-  NOTE: TO increase the recall and precision we have to change the parameters 
-  Output from this deepeval matric with threshold=0.7 , chunksize=750--->1000, chunkoverlap=100--->150 and K=5 and we also can change embedding model 
-  
+
+
+
+
+  NOTE: TO increase the recall and precision we have to change the parameters , deletet the chroma vector store and run the evaluation again
+
+  Output from this deepeval matric with threshold=0.7 , chunksize=750--->1000, chunkoverlap=100--->150 and K=5 and eval retriever(chunksize=750--->1000, chunkoverlap=100--->150) and we also can change embedding model 
+
+
+
+✓ Evaluation completed 🎉! (time taken: 12.08s | token cost: 0.0163047 USD)
+» Test Results (15 total tests):
+   » Pass Rate: 86.67% | Passed: 13 | Failed: 2
+
+ ================================================================================ 
+
+» Want to share evals with your team, or a place for your test cases to live? ❤️ 🏡
+  » Run 'deepeval view' to analyze and save testing results on Confident AI.
+
+
+
+============================================================
+retriever  (per-metric summary)
+============================================================
+  Contextual Recall          pass_rate=   93%  avg=0.91  n=15
+  Contextual Precision       pass_rate=   87%  avg=0.89  n=15
+============================================================
+
+
+NOTE3: with reranker 
+CR=.99 and CP =.85  which improved 
+
+NOTE4: we can still improve the CR and CP with 
+1.Changing embedding model from small to large
+2.with K=3 and change in reranker
