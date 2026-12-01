@@ -122,7 +122,7 @@ Pass threshold for both: **0.7**. A test case passes only if both metrics pass.
 |---|---|---|---|---|---|---|---|
 | 1. Baseline | 750 | 100 | 5 | No | 0.90 / 87% | 0.93 / 93% | 12 / 15 (80.0%) |
 | 2. Larger chunks | 1000 | 150 | 5 | No | 0.91 / 93% | 0.89 / 87% | 13 / 15 (86.7%) |
-| 3. With reranker | 1000 | 150 | 5 | Yes | 0.99 / n/a | 0.85 / n/a | n/a |
+| 3. With reranker | 1000 | 150 | 5 | Yes | 0.99 / n/a | 0.85 / n/a|13 / 15 (86.7%) |
 
 ### Takeaways
 
