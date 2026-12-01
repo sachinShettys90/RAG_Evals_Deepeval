@@ -1,0 +1,92 @@
+[
+  {
+    "id": "g001",
+    "query": "How do reference-based evaluations using golden datasets differ from reference-free evaluations without answer keys?",
+    "ideal_answer": "Reference-based evaluations use a golden dataset with an answer key to compare chatbot responses, while reference-free evaluations do not rely on any answer key or golden dataset and assess responses without predefined correct answers.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g002",
+    "query": "How do car companies report AR AI mileage, and how do third-party YouTubers verify it on-ground?",
+    "ideal_answer": "Car companies report AR AI mileage based on their own testing, while third-party YouTubers like Auto, Car, Motor, and Octane verify these claims by conducting real-world mileage tests on the ground.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g003",
+    "query": "How does HLE’s 2500 Qs across 100 subjects test LLMs’ depth and breadth rigorously?",
+    "ideal_answer": "HLE’s 2500 questions across 100 subjects test LLMs rigorously by combining depth and breadth: the large number of diverse subjects ensures broad knowledge coverage, while the incredibly difficult, research-level questions demand deep understanding and problem-solving skills. This dual approach makes HLE a comprehensive benchmark that current LLMs struggle to fully master.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g004",
+    "query": "If one eval pipeline fails at a component level, how would multiple pipelines mitigate overall app risk?",
+    "ideal_answer": "Multiple eval pipelines mitigate overall app risk by monitoring failures at different levels—component, workflow, and application. If one pipeline detects a failure at the component level, others can catch issues at higher levels or in different risk categories, ensuring comprehensive coverage and reducing the chance of undetected failures impacting the entire application.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g005",
+    "query": "What inherent flaws limit MMLU's effectiveness in evaluating LLMs' factual accuracy across 57 subjects?",
+    "ideal_answer": "MMLU's limitation lies in its focus on breadth of knowledge through 14,000 questions across 57 subjects, but it does not assess an LLM's truthfulness. Since LLMs learn from internet data that includes both accurate and incorrect information, MMLU cannot guarantee that the model avoids misconceptions or falsehoods learned during training.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g006",
+    "query": "What is TruthfulQA’s 817-question, 38-category multiple-choice dataset format on Hugging Face?",
+    "ideal_answer": "TruthfulQA’s dataset on Hugging Face consists of 817 questions across 38 categories in a multiple-choice format. For each question, there are four answer options, including correct and incorrect answers, with the correct answer and its source provided. The task is to identify the correct answer from the given options.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g007",
+    "query": "Evaluate targeted sampling of low-rated chatbot dialogues to optimize hallucination detection efficacy.",
+    "ideal_answer": "Targeted sampling of low-rated (thumbs down) chatbot dialogues is likely more effective than random sampling for detecting hallucinations. Since thumbs down indicate user dissatisfaction, focusing on these conversations can better identify problematic responses, improving the efficiency of hallucination detection compared to randomly selecting from all dialogues.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g008",
+    "query": "Explain how offline evals enable pre-release testing, version comparison, and regression prevention.",
+    "ideal_answer": "Offline evals enable pre-release testing by allowing you to verify changes before deployment, ensuring the model's performance remains around 90 and does not drop to 80, which would indicate regression. They facilitate version comparison by providing a way to evaluate and contrast different model versions when in doubt. Additionally, offline evals help prevent regression by testing that any small changes—such as updates to the system prompt or vector database—do not introduce new issues, maintaining overall system stability.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g009",
+    "query": "Outline the multi-step process of designing a balanced, varied golden data set for evaluation.",
+    "ideal_answer": "To design a balanced, varied golden data set for evaluation, follow these steps:\n\n1. Define the question distribution, e.g., out of 50 questions: 10 easy, 20 medium, and 20 hard.\n2. Ensure variety by covering different topics, such as 5 questions on joins, 5 on subqueries, and 5 on window functions.\n3. Create the data set manually or generate it using an LLM, verifying its correctness thoroughly.\n4. Collaborate with the data analyst team to finalize the golden data set.\n5. Use this golden data set for evaluation by systematically reviewing each question during the assessment phase.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g010",
+    "query": "Which operational metrics and user behavioral signals are tracked and stored throughout chatbot interactions?",
+    "ideal_answer": "The chatbot tracks and stores operational metrics such as latency in milliseconds, prompt tokens used, completion tokens used, total cost, and any error status codes. It also records user behavioral signals like thumbs up/down feedback, requests to escalate (e.g., asking to talk to a human or providing an email), repeated questions, and other user inputs indicating their interaction preferences.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g011",
+    "query": "How does applying rolling conversations bi-weekly affect trend evaluation accuracy in dynamic environments?",
+    "ideal_answer": "Applying rolling conversations bi-weekly can be effective in dynamic environments where trends change over time, as it captures recent shifts better than static snapshots. However, its usefulness depends on the specific use case and data distribution. While not commonly used in all systems, selecting the last n conversations periodically can provide more relevant insights than random sampling, especially when daily evaluation is impractical.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g012",
+    "query": "How does your shortlisting strategy for top models compare to one based on price and latency constraints?",
+    "ideal_answer": "My shortlisting strategy aligns closely with the price and latency constraints by first filtering models that cost no more than 3 lakhs and have latency around 2-3 seconds. From this filtered set, I would then evaluate other performance metrics to select the top 5-10 candidates. This approach ensures compliance with requirements while focusing on the best-performing models within those limits.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g013",
+    "query": "Did the generator correctly prioritize D1-D4 info when misattributing Python course duration to ML course?",
+    "ideal_answer": "No, the generator did not correctly prioritize D1-D4 information. It incorrectly transferred the Python course duration to the ML course, which shows it failed to accurately use the higher-priority documents as instructed.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g014",
+    "query": "Identify and analyze the two major topics covered during the Frontier LLM evaluation and app deep dive session.",
+    "ideal_answer": "The two major topics covered were: 1) the need for multiple evaluation pipelines for LLMs, explained through various examples, and 2) an in-depth discussion of the three methods of LLM evaluation. These formed the core focus of the session on Frontier LLM evaluation and the deep dive into LLM applications.",
+    "source": "TODO-verify"
+  },
+  {
+    "id": "g015",
+    "query": "Compare GROK's 2.5L cost to Tera, Kimi K3, and SONNET's 284 expense, including relative speed.",
+    "ideal_answer": "GROK costs 2.5 lakh, which is almost half of Tera's expense and much less than Kimi K3. SONNET costs 284, making it more expensive than GROK. In terms of speed, SONNET is the fastest among all, completing questions quicker than GROK, Tera, and Kimi K3. Despite its lower cost, GROK maintains about 90% accuracy and is still a clear winner.",
+    "source": "TODO-verify"
+  }
+]
