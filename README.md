@@ -99,8 +99,8 @@ The run prints a per-test-case breakdown, aggregate metrics, and a per-metric su
 
 ```
 retriever  (per-metric summary)
-  Contextual Recall          pass_rate=   87%  avg=0.90  n=15
-  Contextual Precision       pass_rate=   93%  avg=0.93  n=15
+  Contextual Recall          pass_rate avg=0.99  n=15
+  Contextual Precision       pass_rate avg=0.85  n=15
 ```
 
 ### Metrics
