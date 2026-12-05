@@ -1,6 +1,6 @@
 # RAG Retriever Evaluation with DeepEval
 
-Evaluating the **retrieval stage** of a RAG pipeline built over YouTube transcripts. The project indexes transcripts into a Chroma vector store, generates a synthetic golden dataset with DeepEval, and measures retriever quality with **Contextual Recall** and **Contextual Precision**, then tunes chunking, `k`, and reranking and compares runs.
+Evaluating the **retrieval stage** of a RAG pipeline built over YouTube transcripts. The project indexes transcripts into a Chroma vector store, generates a synthetic golden dataset with [DeepEval](https://deepeval.com/docs/introduction), and measures retriever quality with **Contextual Recall** and **Contextual Precision**, then tunes chunking, `k`, and reranking and compares runs.
 
 > The generator (answer-writing LLM) is intentionally **not** evaluated here. This repo isolates and measures the retriever only.
 
@@ -45,7 +45,7 @@ RAG_Evals_Deepeval/
 
 ## Tech stack
 
-Python 3.11 · [uv](https://docs.astral.sh/uv/) · DeepEval · ChromaDB · LangChain (`langchain-openai`, `langchain-chroma`, `langchain-text-splitters`, `langchain-core`) · OpenAI · sentence-transformers · pytest · python-dotenv
+Python 3.11 · [uv](https://docs.astral.sh/uv/) · [DeepEval](https://deepeval.com/docs/introduction) · ChromaDB · LangChain (`langchain-openai`, `langchain-chroma`, `langchain-text-splitters`, `langchain-core`) · OpenAI · sentence-transformers · pytest · python-dotenv
 
 ---
 
@@ -95,13 +95,7 @@ uv run python -m evals.eval_retriever
 
 On Windows use `python`, not `python3` (`python3` is a Microsoft Store shortcut).
 
-The run prints a per-test-case breakdown, aggregate metrics, and a per-metric summary:
-
-```
-retriever  (per-metric summary)
-  Contextual Recall          pass_rate avg=0.99  n=15
-  Contextual Precision       pass_rate avg=0.85  n=15
-```
+The run prints a per-test-case breakdown, aggregate metrics (average score, pass rate, and case count per metric), and a final per-metric summary.
 
 ### Metrics
 
@@ -118,17 +112,17 @@ Pass threshold for both: **0.7**. A test case passes only if both metrics pass.
 
 > **Important:** after changing chunk size, overlap, or the embedding model, **delete the existing Chroma vector store and re-run the evaluation** so the documents are re-indexed with the new settings. Update the same chunk parameters in `evals/eval_retriever.py` as well.
 
-| Run | Chunk size | Overlap | K | Reranker | Contextual Recall (avg / pass) | Contextual Precision (avg / pass) | Test cases passed |
+| Run | Chunk size | Overlap | K | Reranker | Contextual Recall (avg) | Contextual Precision (avg) | Test cases passed |
 |---|---|---|---|---|---|---|---|
-| 1. Baseline | 750 | 100 | 5 | No | .80 | .80 | 12 / 15 (80.0%) |
-| 2. Larger chunks | 1000 | 150 | 5 | No | .97| .83 | 13 / 15 (86.7%) |
-| 3. With reranker | 1000 | 150 | 5 | Yes | 0.99  | 0.85 |13 / 15 (86.7%) |
+| 1. Baseline | 750 | 100 | 5 | No | 0.80 | 0.80 | 12 / 15 (80.0%) |
+| 2. Larger chunks | 1000 | 150 | 5 | No | 0.97 | 0.83 | 13 / 15 (86.7%) |
+| 3. With reranker | 1000 | 150 | 5 | Yes | 0.99 | 0.85 | 13 / 15 (86.7%) |
 
 ### Takeaways
 
-- **Larger chunks helped recall but hurt precision.** More context per chunk makes it more likely the needed information is retrieved, but it also pulls in more off-topic text, which pushes irrelevant nodes up the ranking.
-- **Reranking gave the biggest recall gain** (average Contextual Recall up to 0.99), with precision settling at 0.85.
-- **Typical failures in the baseline run:** multi-part or comparison-style questions (for example "why wouldn't I just pick the top model on the benchmarks?") where irrelevant nodes rank above relevant ones, and questions whose expected answer spans content not covered by the top-5 chunks.
+- **Larger chunks gave the biggest jump.** Moving from 750/100 to 1000/150 lifted average Contextual Recall from 0.80 to 0.97 and Contextual Precision from 0.80 to 0.83, and one more test case passed.
+- **Reranking added a smaller improvement.** Both averages rose slightly (recall 0.99, precision 0.85), but the number of passing test cases stayed at 13 / 15.
+- **Typical failures in an early baseline run:** multi-part or comparison-style questions (for example "why wouldn't I just pick the top model on the benchmarks?") where irrelevant nodes rank above relevant ones, and questions whose expected answer spans content not covered by the top-5 chunks.
 
 ---
 
@@ -141,3 +135,18 @@ Pass threshold for both: **0.7**. A test case passes only if both metrics pass.
 
 ---
 
+## References
+
+- [DeepEval documentation](https://deepeval.com/docs/introduction): the LLM evaluation framework used for the golden dataset synthesizer and the Contextual Recall / Contextual Precision metrics.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Python was not found` when running `python3` on Windows | Use `python` or `uv run python`. Optionally disable the Store alias in *Settings → Apps → Advanced app settings → App execution aliases*. |
+| `No module named evals` | Run from the project root and use `python -m evals.eval_retriever`. Add an empty `evals/__init__.py` if needed. |
+| `Shared locks on Windows require the win32 extra` warning | `uv add portalocker` (the warning is harmless but this removes it). |
+| `Failed to install ... Access is denied` during `uv sync` on Windows | Antivirus is locking uv's temp files. Set `UV_LINK_MODE=copy`, point `UV_CACHE_DIR` / `TEMP` to the same drive as the project, and exclude those folders in Windows Defender. |
+| Metrics don't change after editing chunk settings | Delete the old Chroma store so documents are re-embedded. |
