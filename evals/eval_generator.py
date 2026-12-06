@@ -25,7 +25,7 @@ from evals.harness import load_goldens, summarize_by_metric, print_summary
 
 load_dotenv()
 
-GOLDEN_PATH = "goldens/faithfulness_dataset.json"
+GOLDEN_PATH = "goldens/faithfulness_goldens.json"
 JUDGE_MODEL = "gpt-4o-mini"
 THRESHOLD = 0.7
 

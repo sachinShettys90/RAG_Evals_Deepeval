@@ -15,6 +15,7 @@ dependencies = [
     "langchain-openai>=1.8.5",
     "langchain-text-splitters>=1.2.0",
     "openai>=3.61.0",
+    "portalocker[win32]>=4.4.2",
     "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",

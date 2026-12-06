@@ -150,3 +150,17 @@ Pass threshold for both: **0.7**. A test case passes only if both metrics pass.
 | `Shared locks on Windows require the win32 extra` warning | `uv add portalocker` (the warning is harmless but this removes it). |
 | `Failed to install ... Access is denied` during `uv sync` on Windows | Antivirus is locking uv's temp files. Set `UV_LINK_MODE=copy`, point `UV_CACHE_DIR` / `TEMP` to the same drive as the project, and exclude those folders in Windows Defender. |
 | Metrics don't change after editing chunk settings | Delete the old Chroma store so documents are re-embedded. |
+
+
+
+NOTE:
+evals\eval_generator.py we are using this eval to evaluate the generator.py using the golden data set goldens\faithfulness_goldens.json 
+
+
+
+============================================================
+generator  (per-metric summary)
+============================================================
+  Faithfulness               pass_rate=  100%  avg=0.96  n=15
+  Answer Relevancy           pass_rate=  100%  avg=0.98  n=15
+============================================================

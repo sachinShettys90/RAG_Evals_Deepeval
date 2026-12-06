@@ -21,4 +21,4 @@ build/
 # Environment files
 .env
 .env.*
-.
+.lock
