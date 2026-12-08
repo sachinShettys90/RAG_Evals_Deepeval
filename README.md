@@ -1,30 +1,31 @@
-# RAG Retriever Evaluation with DeepEval
+# RAG Evaluation Suite with DeepEval
 
-Evaluating the **retrieval stage** of a RAG pipeline built over YouTube transcripts. The project indexes transcripts into a Chroma vector store, generates a synthetic golden dataset with [DeepEval](https://deepeval.com/docs/introduction), and measures retriever quality with **Contextual Recall** and **Contextual Precision**, then tunes chunking, `k`, and reranking and compares runs.
-
-> The generator (answer-writing LLM) is intentionally **not** evaluated here. This repo isolates and measures the retriever only.
+A RAG system over YouTube transcripts, evaluated at **three levels** with [DeepEval](https://deepeval.com/docs/introduction): individual **components** (retriever, generator), the full **pipeline**, and the end-user **application** answer. Each level has its own golden dataset, evaluation script, and metrics, so a regression can be traced to the layer that caused it.
 
 ---
 
-## How it works
+## Evaluation levels at a glance
+
+| Level | What is tested | Eval script | Golden dataset | Metrics |
+|---|---|---|---|---|
+| **1a. Component: Retriever** | Does retrieval return the right chunks, ranked well? | `evals/eval_retriever.py` | `goldens/retriever_deepeval_goldens.json` | Contextual Recall, Contextual Precision |
+| **1b. Component: Generator** | Is the answer grounded and on-topic, given context? | `evals/eval_generator.py` | `goldens/faithfulness_goldens.json` | Faithfulness, Answer Relevancy |
+| **2. Pipeline** | Retriever + generator working together end to end | `evals/eval_rag_pipeline.py` | set in `eval_rag_pipeline.py` | Contextual Relevancy, Faithfulness, Answer Relevancy |
+| **3. Application** | Is the final answer correct, complete, and well written? | `evals/eval_application.py` | `goldens/correctness_goldens.json` | Correctness, Completeness, Style (G-Eval) |
 
 ```mermaid
 flowchart LR
-    A[YouTube transcripts] --> B[Text splitter<br/>chunk size / overlap]
-    B --> C[OpenAI embeddings<br/>text-embedding-3-large]
-    C --> D[(Chroma vector store)]
-    D --> E[Retriever<br/>top-k]
-    E -.optional.-> F[Reranker]
-    G[DeepEval Synthesizer] --> H[(Golden dataset JSON)]
-    H --> I[eval_retriever.py]
-    E --> I
-    F -.-> I
-    I --> J[Contextual Recall<br/>Contextual Precision]
-```
+    T[YouTube transcripts] --> R[retriever.py<br/>chunk, embed, Chroma, top-k]
+    R --> G[generator.py<br/>answer from context]
+    R --> P
+    G --> P[rag_pipeline.py<br/>retriever + generator]
+    P --> A[Final answer]
 
-1. **Retriever** (`src/retriever.py`): loads the YouTube transcripts, chunks them, embeds them with `text-embedding-3-large`, stores them in Chroma, and returns the top **5** results per query.
-2. **Golden dataset** (`goldens/generate_goldens_DeepEval.py`): uses `deepeval.synthesizer` to generate questions and expected outputs from the transcripts and writes them to `goldens/retriever_deepeval_goldens.json`.
-3. **Evaluation** (`evals/eval_retriever.py`): runs every golden question through the retriever and scores the retrieved context with DeepEval metrics (threshold **0.7**).
+    R -.-> E1[eval_retriever.py<br/>Recall, Precision]
+    G -.-> E2[eval_generator.py<br/>Faithfulness, Answer Relevancy]
+    P -.-> E3[eval_rag_pipeline.py<br/>Contextual Relevancy,<br/>Faithfulness, Answer Relevancy]
+    A -.-> E4[eval_application.py<br/>Correctness, Completeness, Style]
+```
 
 ---
 
@@ -33,19 +34,26 @@ flowchart LR
 ```
 RAG_Evals_Deepeval/
 ├── src/
-│   └── retriever.py                      # ingestion + Chroma vector store + top-k retrieval
+│   ├── retriever.py                      # ingestion, Chroma vector store, top-k retrieval
+│   ├── generator.py                      # answer generation from retrieved context
+│   └── rag_pipeline.py                   # retriever + generator pipeline
 ├── goldens/
-│   ├── generate_goldens_DeepEval.py      # synthetic golden dataset generator
-│   └── retriever_deepeval_goldens.json   # generated golden dataset (evaluation input)
+│   ├── generate_goldens_DeepEval.py      # synthetic golden generator (deepeval.synthesizer)
+│   ├── retriever_deepeval_goldens.json   # retriever evaluation goldens
+│   ├── faithfulness_goldens.json         # generator evaluation goldens
+│   └── correctness_goldens.json          # application evaluation goldens
 ├── evals/
-│   └── eval_retriever.py                 # DeepEval retriever evaluation
+│   ├── eval_retriever.py                 # level 1a
+│   ├── eval_generator.py                 # level 1b
+│   ├── eval_rag_pipeline.py              # level 2
+│   └── eval_application.py               # level 3
 ├── pyproject.toml
 └── .env                                  # API keys (not committed)
 ```
 
 ## Tech stack
 
-Python 3.11 · [uv](https://docs.astral.sh/uv/) · [DeepEval](https://deepeval.com/docs/introduction) · ChromaDB · LangChain (`langchain-openai`, `langchain-chroma`, `langchain-text-splitters`, `langchain-core`) · OpenAI · sentence-transformers · pytest · python-dotenv
+Python 3.11 · [uv](https://docs.astral.sh/uv/) · [DeepEval](https://deepeval.com/docs/introduction) · ChromaDB · LangChain (`langchain-openai`, `langchain-chroma`, `langchain-text-splitters`, `langchain-core`) · OpenAI (`text-embedding-3-large` for embeddings) · sentence-transformers · pytest · python-dotenv
 
 ---
 
@@ -67,8 +75,6 @@ uv init --python 3.11
 uv add langchain-openai langchain-chroma langchain-text-splitters langchain-core chromadb openai sentence-transformers deepeval pytest python-dotenv
 ```
 
-### Environment variables
-
 Create a `.env` file in the project root:
 
 ```
@@ -79,38 +85,49 @@ OPENAI_API_KEY=sk-...
 
 ## Usage
 
-Run all commands from the **project root**.
-
-**1. Generate the golden dataset** (only needed once, or when the transcripts change)
+Run all commands from the **project root**. On Windows use `python`, not `python3`.
 
 ```bash
+# Generate the retriever golden dataset (once, or when transcripts change)
 uv run python -m goldens.generate_goldens_DeepEval
-```
 
-**2. Evaluate the retriever**
-
-```bash
+# Level 1a: retriever
 uv run python -m evals.eval_retriever
+
+# Level 1b: generator
+uv run python -m evals.eval_generator
+
+# Level 2: full RAG pipeline
+uv run python -m evals.eval_rag_pipeline
+
+# Level 3: application (final answer quality)
+uv run python -m evals.eval_application
 ```
 
-On Windows use `python`, not `python3` (`python3` is a Microsoft Store shortcut).
-
-The run prints a per-test-case breakdown, aggregate metrics (average score, pass rate, and case count per metric), and a final per-metric summary.
-
-### Metrics
-
-| Metric | What it measures |
-|---|---|
-| **Contextual Recall** | Does the retrieved context contain the information needed to produce the expected answer? |
-| **Contextual Precision** | Are the relevant chunks ranked above the irrelevant ones in the retrieved list? |
-
-Pass threshold for both: **0.7**. A test case passes only if both metrics pass.
+Each run prints a per-test-case breakdown, aggregate metrics (average score, pass rate, and case count per metric), and a final per-metric summary.
 
 ---
 
-## Tuning experiments
+## Metrics
 
-> **Important:** after changing chunk size, overlap, or the embedding model, **delete the existing Chroma vector store and re-run the evaluation** so the documents are re-indexed with the new settings. Update the same chunk parameters in `evals/eval_retriever.py` as well.
+| Metric | What it measures | Level |
+|---|---|---|
+| **Contextual Recall** | Does the retrieved context contain the information needed for the expected answer? | Retriever |
+| **Contextual Precision** | Are the relevant chunks ranked above the irrelevant ones? | Retriever |
+| **Contextual Relevancy** | How much of the retrieved context is actually relevant to the question (noise vs. signal)? | Pipeline |
+| **Faithfulness** | Are the answer's claims supported by the retrieved context (no hallucination)? | Generator, Pipeline |
+| **Answer Relevancy** | Does the answer address the question asked? | Generator, Pipeline |
+| **Correctness / Completeness / Style** (G-Eval) | LLM-as-judge scores against custom criteria on the final answer | Application |
+
+The retriever metrics use a pass threshold of **0.7**. See each eval script for the thresholds used by the other levels.
+
+---
+
+## Results
+
+### Level 1a: Retriever
+
+> **Important:** after changing chunk size, overlap, or the embedding model, **delete the existing Chroma vector store and re-run the evaluation** so documents are re-indexed with the new settings. Update the same chunk parameters in `evals/eval_retriever.py` as well.
 
 | Run | Chunk size | Overlap | K | Reranker | Contextual Recall (avg) | Contextual Precision (avg) | Test cases passed |
 |---|---|---|---|---|---|---|---|
@@ -118,73 +135,61 @@ Pass threshold for both: **0.7**. A test case passes only if both metrics pass.
 | 2. Larger chunks | 1000 | 150 | 5 | No | 0.97 | 0.83 | 13 / 15 (86.7%) |
 | 3. With reranker | 1000 | 150 | 5 | Yes | 0.99 | 0.85 | 13 / 15 (86.7%) |
 
-### Takeaways
+- **Larger chunks gave the biggest jump:** recall 0.80 to 0.97, precision 0.80 to 0.83.
+- **Reranking added a smaller improvement:** both averages rose slightly, but passing test cases stayed at 13 / 15.
+- **Typical failures in an early baseline run:** multi-part or comparison-style questions where irrelevant nodes rank above relevant ones.
 
-- **Larger chunks gave the biggest jump.** Moving from 750/100 to 1000/150 lifted average Contextual Recall from 0.80 to 0.97 and Contextual Precision from 0.80 to 0.83, and one more test case passed.
-- **Reranking added a smaller improvement.** Both averages rose slightly (recall 0.99, precision 0.85), but the number of passing test cases stayed at 13 / 15.
-- **Typical failures in an early baseline run:** multi-part or comparison-style questions (for example "why wouldn't I just pick the top model on the benchmarks?") where irrelevant nodes rank above relevant ones, and questions whose expected answer spans content not covered by the top-5 chunks.
+### Level 1b: Generator
+
+| Metric | Pass rate | Avg score | Cases |
+|---|---|---|---|
+| Faithfulness | 100% | 0.96 | 15 |
+| Answer Relevancy | 100% | 0.98 | 15 |
+
+With grounded context, the generator stays faithful and on-topic.
+
+### Level 2: RAG pipeline
+
+| Metric | Pass rate | Avg score | Cases |
+|---|---|---|---|
+| Contextual Relevancy | 7% | 0.46 | 15 |
+| Faithfulness | 100% | 0.96 | 15 |
+| Answer Relevancy | 93% | 0.91 | 15 |
+
+**Weak spot: Contextual Relevancy.** The retriever finds the information it needs (high recall) and answers stay faithful, but much of the retrieved text is off-topic. The likely causes are large chunks combined with `K=5`. This problem is invisible to the component-level retriever metrics, which is why the pipeline is evaluated separately.
+
+### Level 3: Application
+
+| Metric | Pass rate | Avg score | Passed / Failed | Cases |
+|---|---|---|---|---|
+| Correctness [G-Eval] | 93.33% | 0.88 | 14 / 1 | 15 |
+| Completeness [G-Eval] | 86.67% | 0.75 | 13 / 2 | 15 |
+| Style [G-Eval] | 66.67% | 0.73 | 10 / 5 | 15 |
+
+Answers are mostly correct. **Style** is the weakest dimension, followed by completeness.
+
+---
+
+## Key findings
+
+1. **Components look strong in isolation.** Retriever recall reaches 0.99 and generator faithfulness 0.96.
+2. **Pipeline-level evaluation exposed what component tests missed:** only 7% of cases passed Contextual Relevancy (avg 0.46), so the generator receives a lot of noise.
+3. **Application-level evaluation shows where users feel it:** correctness is high (0.88) but style (0.73) and completeness (0.75) lag.
 
 ---
 
 ## Roadmap
 
+- [ ] Improve Contextual Relevancy: try smaller chunks, `K=3`, a tighter reranker cutoff, or context compression, then re-run the pipeline eval
+- [ ] Tune the answer prompt in `generator.py` to lift Style and Completeness
 - [ ] Compare embedding models (for example `text-embedding-3-small` vs `text-embedding-3-large`)
-- [ ] Try `K=3` combined with a tuned reranker to improve precision
-- [ ] Evaluate the generator with Faithfulness and Answer Relevancy
-- [ ] Grow the golden dataset beyond 15 cases for more stable pass rates
+- [ ] Grow each golden dataset beyond 15 cases for more stable pass rates
+- [ ] Run the eval suite in CI (GitHub Actions + pytest) and fail the build when a pass rate drops
 
 ---
 
 ## References
 
-- [DeepEval documentation](https://deepeval.com/docs/introduction): the LLM evaluation framework used for the golden dataset synthesizer and the Contextual Recall / Contextual Precision metrics.
+- [DeepEval documentation](https://deepeval.com/docs/introduction): the evaluation framework used for the golden synthesizer, the contextual / faithfulness / answer relevancy metrics, and G-Eval.
 
 ---
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `Python was not found` when running `python3` on Windows | Use `python` or `uv run python`. Optionally disable the Store alias in *Settings → Apps → Advanced app settings → App execution aliases*. |
-| `No module named evals` | Run from the project root and use `python -m evals.eval_retriever`. Add an empty `evals/__init__.py` if needed. |
-| `Shared locks on Windows require the win32 extra` warning | `uv add portalocker` (the warning is harmless but this removes it). |
-| `Failed to install ... Access is denied` during `uv sync` on Windows | Antivirus is locking uv's temp files. Set `UV_LINK_MODE=copy`, point `UV_CACHE_DIR` / `TEMP` to the same drive as the project, and exclude those folders in Windows Defender. |
-| Metrics don't change after editing chunk settings | Delete the old Chroma store so documents are re-embedded. |
-
-
-
-NOTE:
-evals\eval_generator.py we are using this eval to evaluate the generator.py using the golden data set goldens\faithfulness_goldens.json 
-
-
-
-============================================================
-generator  (per-metric summary)
-============================================================
-  Faithfulness               pass_rate=  100%  avg=0.96  n=15
-  Answer Relevancy           pass_rate=  100%  avg=0.98  n=15
-============================================================
-
-# RAG pipeline level evalution
-evaluation matric evals\eval_rag_pipeline.py and src\rag_pipeline.py for rag pipeline 
-
-rag pipeline evaluation matric
-
-rag_pipeline  (per-metric summary)
-============================================================
-  Contextual Relevancy       pass_rate=    7%  avg=0.46  n=15
-  Faithfulness               pass_rate=  100%  avg=0.96  n=15
-  Answer Relevancy           pass_rate=   93%  avg=0.91  n=15
-============================================================
-
-
-# Application level evalution
-eval_application.py for evaluation and we have golden data set goldens\correctness_goldens.json
-
-application  (per-metric summary)
-============================================================
-  Correctness [GEval]        pass_rate=   93%  avg=0.88  n=15
-  Completeness [GEval]       pass_rate=   87%  avg=0.75  n=15
-  Style [GEval]              pass_rate=   67%  avg=0.73  n=15
-============================================================
-
