@@ -164,3 +164,12 @@ generator  (per-metric summary)
   Faithfulness               pass_rate=  100%  avg=0.96  n=15
   Answer Relevancy           pass_rate=  100%  avg=0.98  n=15
 ============================================================
+
+rag pipeline evaluation matric
+
+rag_pipeline  (per-metric summary)
+============================================================
+  Contextual Relevancy       pass_rate=    7%  avg=0.46  n=15
+  Faithfulness               pass_rate=  100%  avg=0.96  n=15
+  Answer Relevancy           pass_rate=   93%  avg=0.91  n=15
+============================================================
