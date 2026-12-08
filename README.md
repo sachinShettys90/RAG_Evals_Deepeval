@@ -165,6 +165,9 @@ generator  (per-metric summary)
   Answer Relevancy           pass_rate=  100%  avg=0.98  n=15
 ============================================================
 
+# RAG pipeline level evalution
+evaluation matric evals\eval_rag_pipeline.py and src\rag_pipeline.py for rag pipeline 
+
 rag pipeline evaluation matric
 
 rag_pipeline  (per-metric summary)
@@ -173,3 +176,15 @@ rag_pipeline  (per-metric summary)
   Faithfulness               pass_rate=  100%  avg=0.96  n=15
   Answer Relevancy           pass_rate=   93%  avg=0.91  n=15
 ============================================================
+
+
+# Application level evalution
+eval_application.py for evaluation and we have golden data set goldens\correctness_goldens.json
+
+application  (per-metric summary)
+============================================================
+  Correctness [GEval]        pass_rate=   93%  avg=0.88  n=15
+  Completeness [GEval]       pass_rate=   87%  avg=0.75  n=15
+  Style [GEval]              pass_rate=   67%  avg=0.73  n=15
+============================================================
+
