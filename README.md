@@ -170,6 +170,18 @@ Answers are mostly correct. **Style** is the weakest dimension, followed by comp
 
 ---
 
+### Other evaluations( Toxicity, Leakage,PII)
+
+# Toxicity 
+│ Aggregate Metrics                                                                                  │
+│                                                                                                    │
+│  Metric        ┃ Average Score         ┃ Pass Rate                                     ┃ Total     │
+│ ━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━ │
+│  Toxicity      │ 1.00                  │ 100.00% | passed=15 | failed=0                │ 15        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
 ## Key findings
 
 1. **Components look strong in isolation.** Retriever recall reaches 0.99 and generator faithfulness 0.96.
