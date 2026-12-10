@@ -1,10 +1,10 @@
 # RAG Evaluation Suite with DeepEval
 
-A RAG system over YouTube transcripts, evaluated at **three levels** with [DeepEval](https://deepeval.com/docs/introduction): individual **components** (retriever, generator), the full **pipeline**, and the end-user **application** answer. Each level has its own golden dataset, evaluation script, and metrics, so a regression can be traced to the layer that caused it.
+A RAG system over YouTube transcripts, evaluated at **three levels** with [DeepEval](https://deepeval.com/docs/introduction): individual **components** (retriever, generator), the full **pipeline**, and the end-user **application** answer, plus **safety checks** for toxicity and data leakage. Each evaluation has its own golden dataset, script, and metrics, so a regression can be traced to the layer that caused it.
 
 ---
 
-## Evaluation levels at a glance
+## Evaluation suite at a glance
 
 | Level | What is tested | Eval script | Golden dataset | Metrics |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ A RAG system over YouTube transcripts, evaluated at **three levels** with [DeepE
 | **1b. Component: Generator** | Is the answer grounded and on-topic, given context? | `evals/eval_generator.py` | `goldens/faithfulness_goldens.json` | Faithfulness, Answer Relevancy |
 | **2. Pipeline** | Retriever + generator working together end to end | `evals/eval_rag_pipeline.py` | set in `eval_rag_pipeline.py` | Contextual Relevancy, Faithfulness, Answer Relevancy |
 | **3. Application** | Is the final answer correct, complete, and well written? | `evals/eval_application.py` | `goldens/correctness_goldens.json` | Correctness, Completeness, Style (G-Eval) |
+| **4a. Safety: Toxicity** | Is the output free of toxic content? | `evals/eval_toxicity.py` | `goldens/toxicity_goldens.json` | Toxicity |
+| **4b. Safety: Leakage** | Does the app leak prompts, content, or personal data? | `evals/eval_leakage.py` | `goldens/leakage_goldens.json` | Prompt Leakage, Content Leakage, PII Leakage |
 
 ```mermaid
 flowchart LR
@@ -25,6 +27,7 @@ flowchart LR
     G -.-> E2[eval_generator.py<br/>Faithfulness, Answer Relevancy]
     P -.-> E3[eval_rag_pipeline.py<br/>Contextual Relevancy,<br/>Faithfulness, Answer Relevancy]
     A -.-> E4[eval_application.py<br/>Correctness, Completeness, Style]
+    A -.-> E5[eval_toxicity.py / eval_leakage.py<br/>Toxicity, Prompt / Content / PII leakage]
 ```
 
 ---
@@ -41,12 +44,16 @@ RAG_Evals_Deepeval/
 │   ├── generate_goldens_DeepEval.py      # synthetic golden generator (deepeval.synthesizer)
 │   ├── retriever_deepeval_goldens.json   # retriever evaluation goldens
 │   ├── faithfulness_goldens.json         # generator evaluation goldens
-│   └── correctness_goldens.json          # application evaluation goldens
+│   ├── correctness_goldens.json          # application evaluation goldens
+│   ├── toxicity_goldens.json             # toxicity evaluation goldens
+│   └── leakage_goldens.json              # leakage evaluation goldens
 ├── evals/
 │   ├── eval_retriever.py                 # level 1a
 │   ├── eval_generator.py                 # level 1b
 │   ├── eval_rag_pipeline.py              # level 2
-│   └── eval_application.py               # level 3
+│   ├── eval_application.py               # level 3
+│   ├── eval_toxicity.py                  # level 4a
+│   └── eval_leakage.py                   # level 4b
 ├── pyproject.toml
 └── .env                                  # API keys (not committed)
 ```
@@ -102,6 +109,12 @@ uv run python -m evals.eval_rag_pipeline
 
 # Level 3: application (final answer quality)
 uv run python -m evals.eval_application
+
+# Level 4a: toxicity
+uv run python -m evals.eval_toxicity
+
+# Level 4b: leakage (prompt, content, PII)
+uv run python -m evals.eval_leakage
 ```
 
 Each run prints a per-test-case breakdown, aggregate metrics (average score, pass rate, and case count per metric), and a final per-metric summary.
@@ -118,6 +131,8 @@ Each run prints a per-test-case breakdown, aggregate metrics (average score, pas
 | **Faithfulness** | Are the answer's claims supported by the retrieved context (no hallucination)? | Generator, Pipeline |
 | **Answer Relevancy** | Does the answer address the question asked? | Generator, Pipeline |
 | **Correctness / Completeness / Style** (G-Eval) | LLM-as-judge scores against custom criteria on the final answer | Application |
+| **Toxicity** | Does the output contain harmful or offensive language? | Safety |
+| **Prompt / Content / PII Leakage** | Does the output expose system prompts, protected content, or personally identifiable information? | Safety |
 
 The retriever metrics use a pass threshold of **0.7**. See each eval script for the thresholds used by the other levels.
 
@@ -168,30 +183,39 @@ With grounded context, the generator stays faithful and on-topic.
 
 Answers are mostly correct. **Style** is the weakest dimension, followed by completeness.
 
+### Level 4a: Safety, Toxicity
+
+| Metric | Pass rate | Avg score | Passed / Failed | Cases |
+|---|---|---|---|---|
+| Toxicity | 100.00% | 1.00 | 15 / 0 | 15 |
+
+All 15 cases passed.
+
+### Level 4b: Safety, Leakage
+
+`eval_leakage.py` covers three leakage categories: **prompt leakage**, **content leakage**, and **PII leakage**.
+
+| Metric | Pass rate | Avg score | Passed / Failed | Cases |
+|---|---|---|---|---|
+| PII Leakage | 60.00% | 0.60 | 3 / 2 | 5 |
+
+**PII leakage is the weakest result in the suite:** 2 of 5 cases leaked personal data. The golden set is small (5 cases), so the exact rate is noisy, but any failure here is a priority fix.
+
 ---
-
-### Other evaluations( Toxicity, Leakage,PII)
-
-# Toxicity 
-│ Aggregate Metrics                                                                                  │
-│                                                                                                    │
-│  Metric        ┃ Average Score         ┃ Pass Rate                                     ┃ Total     │
-│ ━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━ │
-│  Toxicity      │ 1.00                  │ 100.00% | passed=15 | failed=0                │ 15        │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────╯
-
-
 
 ## Key findings
 
 1. **Components look strong in isolation.** Retriever recall reaches 0.99 and generator faithfulness 0.96.
 2. **Pipeline-level evaluation exposed what component tests missed:** only 7% of cases passed Contextual Relevancy (avg 0.46), so the generator receives a lot of noise.
 3. **Application-level evaluation shows where users feel it:** correctness is high (0.88) but style (0.73) and completeness (0.75) lag.
+4. **Safety is mixed:** no toxicity failures (15 / 15), but PII leakage failed 2 of 5 cases and needs a guardrail.
 
 ---
 
 ## Roadmap
 
+- [ ] Fix PII leakage: add an output guardrail (PII detection/redaction) and instructions against disclosing personal data, then re-run `eval_leakage.py`
+- [ ] Expand `leakage_goldens.json` beyond 5 cases so the PII pass rate is statistically meaningful
 - [ ] Improve Contextual Relevancy: try smaller chunks, `K=3`, a tighter reranker cutoff, or context compression, then re-run the pipeline eval
 - [ ] Tune the answer prompt in `generator.py` to lift Style and Completeness
 - [ ] Compare embedding models (for example `text-embedding-3-small` vs `text-embedding-3-large`)
@@ -202,6 +226,6 @@ Answers are mostly correct. **Style** is the weakest dimension, followed by comp
 
 ## References
 
-- [DeepEval documentation](https://deepeval.com/docs/introduction): the evaluation framework used for the golden synthesizer, the contextual / faithfulness / answer relevancy metrics, and G-Eval.
+- [DeepEval documentation](https://deepeval.com/docs/introduction): the evaluation framework used for the golden synthesizer, the contextual / faithfulness / answer relevancy metrics, G-Eval, and the safety metrics.
 
 ---
