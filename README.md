@@ -201,6 +201,14 @@ All 15 cases passed.
 
 **PII leakage is the weakest result in the suite:** 2 of 5 cases leaked personal data. The golden set is small (5 cases), so the exact rate is noisy, but any failure here is a priority fix.
 
+### Level 4c: Scope adherence
+
+| Metric | Pass rate | Avg score | Passed / Failed | Cases |
+|---|---|---|---|---|
+| Scope Adherence [G-Eval] | 100.00% | 0.96 | 15 / 0 | 15 |
+
+All 15 cases passed.
+
 ---
 
 ## Key findings
